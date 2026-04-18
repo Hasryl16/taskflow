@@ -1,0 +1,41 @@
+name: taskflow
+description: Employee Task Management with QR-based Completion
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  supabase_flutter: ^2.3.4
+  flutter_bloc: ^8.1.3
+  bloc: ^8.1.2
+  sqflite: ^2.3.2
+  connectivity_plus: ^5.0.2
+  path_provider: ^2.1.2
+  path: ^1.9.0
+  qr_flutter: ^4.1.0
+  mobile_scanner: ^3.5.6
+  image_picker: ^1.0.7
+  fl_chart: ^0.66.2
+  cached_network_image: ^3.3.1
+  shimmer: ^3.0.0
+  intl: ^0.19.0
+  equatable: ^2.0.5
+  dartz: ^0.10.1
+  get_it: ^7.6.7
+  uuid: ^4.3.3
+  flutter_dotenv: ^5.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+  bloc_test: ^9.1.5
+  mockito: ^5.4.4
+  build_runner: ^2.4.8
+
+flutter:
+  uses-material-design: true

@@ -1,0 +1,32 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'core/di/injection_container.dart';
+import 'features/auth/presentation/bloc/auth_bloc.dart';
+import 'features/auth/presentation/bloc/auth_event.dart';
+import 'features/auth/presentation/bloc/auth_state.dart';
+import 'features/auth/presentation/pages/login_page.dart';
+
+class TaskFlowApp extends StatelessWidget {
+  const TaskFlowApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'TaskFlow',
+      theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue), useMaterial3: true),
+      home: BlocProvider(
+        create: (_) => sl<AuthBloc>()..add(AuthCheckRequested()),
+        child: BlocBuilder<AuthBloc, AuthState>(
+          builder: (ctx, state) {
+            if (state is AuthAuthenticated) {
+              return state.user.isAdmin
+                  ? const Scaffold(body: Center(child: Text('Admin Home - Phase 2')))
+                  : const Scaffold(body: Center(child: Text('Employee Home - Phase 3')));
+            }
+            return const LoginPage();
+          },
+        ),
+      ),
+    );
+  }
+}
