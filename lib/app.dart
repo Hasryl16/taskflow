@@ -5,6 +5,7 @@ import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/auth/presentation/bloc/auth_event.dart';
 import 'features/auth/presentation/bloc/auth_state.dart';
 import 'features/auth/presentation/pages/login_page.dart';
+import 'features/tasks/presentation/pages/admin/admin_home_page.dart';
 
 class TaskFlowApp extends StatelessWidget {
   const TaskFlowApp({super.key});
@@ -20,7 +21,7 @@ class TaskFlowApp extends StatelessWidget {
           builder: (ctx, state) {
             if (state is AuthAuthenticated) {
               return state.user.isAdmin
-                  ? const Scaffold(body: Center(child: Text('Admin Home - Phase 2')))
+                  ? const AdminHomePage()
                   : const Scaffold(body: Center(child: Text('Employee Home - Phase 3')));
             }
             return const LoginPage();
