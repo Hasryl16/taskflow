@@ -22,6 +22,9 @@ import '../../features/tasks/domain/usecases/employee/get_my_tasks_usecase.dart'
 import '../../features/tasks/domain/usecases/employee/get_today_tasks_usecase.dart';
 import '../../features/tasks/domain/usecases/employee/complete_task_usecase.dart';
 import '../../features/tasks/presentation/bloc/task_admin/task_admin_bloc.dart';
+import '../../features/tasks/presentation/bloc/employee_task/employee_task_bloc.dart';
+import '../../features/qr/presentation/bloc/qr_scan_bloc.dart';
+import '../../features/sync/presentation/bloc/sync_bloc.dart';
 import '../network/connectivity_info.dart';
 import '../network/sync_manager.dart';
 
@@ -56,4 +59,7 @@ Future<void> configureDependencies() async {
   sl.registerLazySingleton(() => GetTodayTasksUseCase(sl()));
   sl.registerLazySingleton(() => CompleteTaskUseCase(sl()));
   sl.registerFactory(() => TaskAdminBloc(getAllTasks: sl(), createTask: sl(), updateTask: sl(), deleteTask: sl(), taskRepo: sl()));
+  sl.registerFactory(() => EmployeeTaskBloc(getMyTasks: sl(), getTodayTasks: sl(), completeTask: sl()));
+  sl.registerFactory(() => QRScanBloc(sl()));
+  sl.registerFactory(() => SyncBloc(sl()));
 }
