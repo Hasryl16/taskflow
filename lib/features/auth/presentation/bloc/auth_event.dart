@@ -11,8 +11,8 @@ class AuthLoginRequested extends AuthEvent {
   @override List<Object?> get props => [email, password];
 }
 class AuthRegisterRequested extends AuthEvent {
-  final String email, password, fullName, role;
-  AuthRegisterRequested(this.email, this.password, this.fullName, this.role);
-  @override List<Object?> get props => [email, password, fullName, role];
+  final String email, password, fullName;
+  AuthRegisterRequested(this.email, this.password, this.fullName);
+  @override List<Object?> get props => [email, password, fullName];
 }
 class AuthLogoutRequested extends AuthEvent {}

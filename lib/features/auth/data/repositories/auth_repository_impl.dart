@@ -14,6 +14,14 @@ class AuthRepositoryImpl implements AuthRepository {
 
   AuthRepositoryImpl({required this.remote, required this.local, required this.connectivity});
 
+  String _sanitizeAuthError(String raw) {
+    if (raw.contains('Invalid login credentials') || raw.contains('invalid_credentials')) return 'Invalid email or password';
+    if (raw.contains('Email not confirmed')) return 'Please confirm your email before signing in';
+    if (raw.contains('User already registered')) return 'An account with this email already exists';
+    if (raw.contains('Password should be')) return 'Password is too weak';
+    return 'Authentication failed. Please try again.';
+  }
+
   @override
   Future<Either<Failure, UserEntity>> signIn(String email, String password) async {
     if (!await connectivity.isConnected) return const Left(NetworkFailure());
@@ -21,18 +29,18 @@ class AuthRepositoryImpl implements AuthRepository {
       final user = await remote.signIn(email, password);
       await local.cacheUser(user);
       return Right(user);
-    } on AuthException catch (e) { return Left(AuthFailure(e.message)); }
+    } on AppAuthException catch (e) { return Left(AuthFailure(_sanitizeAuthError(e.message))); }
     on ServerException catch (e) { return Left(ServerFailure(e.message)); }
   }
 
   @override
-  Future<Either<Failure, UserEntity>> signUp(String email, String password, String fullName, String role) async {
+  Future<Either<Failure, UserEntity>> signUp(String email, String password, String fullName) async {
     if (!await connectivity.isConnected) return const Left(NetworkFailure());
     try {
-      final user = await remote.signUp(email, password, fullName, role);
+      final user = await remote.signUp(email, password, fullName);
       await local.cacheUser(user);
       return Right(user);
-    } on AuthException catch (e) { return Left(AuthFailure(e.message)); }
+    } on AppAuthException catch (e) { return Left(AuthFailure(_sanitizeAuthError(e.message))); }
     on ServerException catch (e) { return Left(ServerFailure(e.message)); }
   }
 

@@ -10,7 +10,7 @@ class NetworkException implements Exception {
   final String message;
   const NetworkException([this.message = 'No internet']);
 }
-class AuthException implements Exception {
+class AppAuthException implements Exception {
   final String message;
-  const AuthException([this.message = 'Auth error']);
+  const AppAuthException([this.message = 'Auth error']);
 }

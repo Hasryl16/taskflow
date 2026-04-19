@@ -9,10 +9,30 @@ CREATE TABLE IF NOT EXISTS profiles (
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
+
+-- Safe is_admin helper that bypasses RLS to avoid recursion
+CREATE OR REPLACE FUNCTION is_admin(user_id UUID) RETURNS BOOLEAN
+LANGUAGE plpgsql SECURITY DEFINER STABLE AS $$
+BEGIN
+  RETURN EXISTS (SELECT 1 FROM profiles WHERE id = user_id AND role = 'admin');
+END; $$;
+
 CREATE POLICY "own_profile_read" ON profiles FOR SELECT USING (auth.uid() = id);
+
+-- Drop the recursive policy and recreate with safe helper
+DROP POLICY IF EXISTS "admin_read_all" ON profiles;
 CREATE POLICY "admin_read_all" ON profiles FOR SELECT
-  USING (EXISTS (SELECT 1 FROM profiles p WHERE p.id = auth.uid() AND p.role = 'admin'));
-CREATE POLICY "own_profile_update" ON profiles FOR UPDATE USING (auth.uid() = id);
+  USING (is_admin(auth.uid()));
+
+-- Allow insert only for own profile with employee role (signUp upsert)
+CREATE POLICY "own_profile_insert" ON profiles FOR INSERT
+  WITH CHECK (auth.uid() = id AND role = 'employee');
+
+-- Restrict update to prevent role changes
+DROP POLICY IF EXISTS "own_profile_update" ON profiles;
+CREATE POLICY "own_profile_update" ON profiles FOR UPDATE
+  USING (auth.uid() = id)
+  WITH CHECK (auth.uid() = id AND role = (SELECT role FROM profiles WHERE id = auth.uid()));
 
 CREATE OR REPLACE FUNCTION handle_new_user() RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER AS $$
 BEGIN

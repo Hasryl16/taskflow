@@ -29,12 +29,14 @@ CREATE TABLE IF NOT EXISTS task_completions (
 ALTER TABLE tasks ENABLE ROW LEVEL SECURITY;
 ALTER TABLE task_completions ENABLE ROW LEVEL SECURITY;
 
+-- Use is_admin() helper defined in 001_init.sql to avoid RLS subquery recursion
 CREATE POLICY "admin_tasks_all" ON tasks FOR ALL
-  USING (EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin'));
+  USING (is_admin(auth.uid()));
 CREATE POLICY "employee_tasks_read" ON tasks FOR SELECT
   USING (assigned_to = auth.uid() AND is_deleted = false);
+
 CREATE POLICY "admin_completions_read" ON task_completions FOR SELECT
-  USING (EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin'));
+  USING (is_admin(auth.uid()));
 CREATE POLICY "employee_completions_insert" ON task_completions FOR INSERT
   WITH CHECK (completed_by = auth.uid()
     AND EXISTS (SELECT 1 FROM tasks t WHERE t.id = task_id AND t.assigned_to = auth.uid()));

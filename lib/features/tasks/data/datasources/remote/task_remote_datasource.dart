@@ -143,10 +143,7 @@ class TaskRemoteDataSourceImpl implements TaskRemoteDataSource {
   Future<TaskCompletionModel> completeTask(Map<String, dynamic> data) async {
     try {
       final result = await client.from('task_completions').insert(data).select().single();
-      await client.from('tasks').update({
-        'status': data['status'],
-        'updated_at': DateTime.now().toIso8601String(),
-      }).eq('id', data['task_id']);
+      // Task status update is handled by DB trigger task_completion_status_sync
       return TaskCompletionModel.fromJson(result);
     } catch (e) {
       throw ServerException(e.toString());

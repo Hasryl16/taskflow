@@ -36,7 +36,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   Future<void> _onRegister(AuthRegisterRequested event, Emitter<AuthState> emit) async {
     emit(AuthLoading());
-    final result = await signUp(SignUpParams(event.email, event.password, event.fullName, event.role));
+    final result = await signUp(SignUpParams(event.email, event.password, event.fullName));
     result.fold((f) => emit(AuthError(f.message)), (u) => emit(AuthAuthenticated(u)));
   }
 
